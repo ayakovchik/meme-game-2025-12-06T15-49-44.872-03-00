@@ -1,0 +1,104 @@
+<html>
+<head>
+    <title>Michael Jackson Runner</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            background: url('img/bg.png'); /* Background image prompt: "Улица в стиле 80-х" */
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Resize canvas to fill window
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Hero image - "Майкл Джексон moonwalk"
+        const heroImage = new Image();
+        heroImage.src = 'img/hero.png'; // Path to hero sprite
+
+        // Obstacle images
+        const obstacles = ['img/obstacle1.png', 'img/obstacle2.png', 'img/obstacle3.png']; // Paths to obstacle images
+
+        // Score icon
+        const scoreIcon = new Image();
+        scoreIcon.src = 'img/score_icon.png'; // Path to score icon image ("Иконка с музыкальной нотой")
+
+        let hero = { x: 50, y: canvas.height - 150, width: 50, height: 50, speed: 5 };
+        let currentObstacles = [];
+        let score = 0;
+
+        function createObstacle() {
+            const img = new Image();
+            const src = obstacles[Math.floor(Math.random() * obstacles.length)];
+            img.src = src;
+            const obstacle = {
+                x: canvas.width,
+                y: canvas.height - 100,
+                width: 50,
+                height: 50,
+                image: img
+            };
+            currentObstacles.push(obstacle);
+        }
+
+        function update() {
+            hero.x += hero.speed;
+            if (hero.x > canvas.width) {
+                hero.x = -hero.width;
+            }
+
+            currentObstacles.forEach(obstacle => {
+                obstacle.x -= hero.speed;
+            });
+
+            currentObstacles = currentObstacles.filter(obstacle => obstacle.x + obstacle.width > 0);
+
+            // Add new obstacles
+            if (Math.random() < 0.02) {
+                createObstacle();
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw hero
+            ctx.drawImage(heroImage, hero.x, hero.y, hero.width, hero.height);
+
+            // Draw obstacles
+            currentObstacles.forEach(obstacle => {
+                ctx.drawImage(obstacle.image, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+            });
+
+            // Draw score
+            ctx.drawImage(scoreIcon, 20, 20, 30, 30);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "20px Arial";
+            ctx.fillText("Очки: " + score, 60, 40);
+        }
+
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        heroImage.onload = () => {
+            scoreIcon.onload = () => {
+                gameLoop();
+            };
+        };
+    </script>
+</body>
+</html>
